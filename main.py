@@ -8,10 +8,17 @@
 #DELETE - Deletar informaçoes de livros (delete)
 
 from fastapi import FastAPI, HTTPException
+from pydantic import BaseModel
+from typing import Optional
 
 app = FastAPI()
 
 livros = {}
+
+class Livro(BaseModel):
+    nome_l: str
+    autor_l: str
+    ano_l: int
 
 @app.get("/livros")
 def get_livros():
@@ -27,25 +34,20 @@ def get_livros():
 
 
 @app.post("/adicionar")
-def post_livros(id_l: int, nome_l: str, autor_l: str, ano_l: int):
+def post_livros(id_l: int, livro: Livro):
     if id_l in livros:
         raise HTTPException(status_code=400, detail="livro ja cadastrado")
     else:
-        livros[id_l] = {"nome": nome_l, "autor": autor_l, "ano": ano_l}
+        livros[id_l] = livro.model_dump()
         return {"message": "Livro adicionado com sucesso"}
 
 @app.put("/atualizar/{id_l}")
-def put_livros(id_l: int, nome_l: str, autor_l: str, ano_l: int):
+def put_livros(id_l: int, livro: Livro):
     livro = livros.get(id_l)
     if not livro:
         raise HTTPException(status_code=404, detail="Livro nao encontrado")
     else:
-        if nome_l:
-            livro["nome"] = nome_l
-        if autor_l:
-            livro["autor"] = autor_l
-        if ano_l:
-            livro["ano"] = ano_l
+        livros[id_l] = livro.model_dump()
         return {"message": "Livro atualizado com sucesso"}
 
 @app.delete("/deletar/{id_l}")
